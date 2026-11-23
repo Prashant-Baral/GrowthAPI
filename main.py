@@ -1,0 +1,10 @@
+from fastapi import FastAPI
+
+app= FastAPI(title = "GrowthAPI" ,description = "The idea is to build an engine that accepts a website URL,crawls its pages,analyzes technical SEO issues, andreturns structured audit results through a REST API."
+)
+
+
+@app.get("/health")
+async def check_health():
+	return{"health":"all good"}
+
