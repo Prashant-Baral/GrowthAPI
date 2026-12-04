@@ -4,7 +4,8 @@ from app.services.crawler import crawl_page, normalise_url, is_internal_url, cra
 if __name__ == "__main__":
     website = "https://books.toscrape.com/"
     result = crawl_website(website, max_pages=9, max_depth=3)
-
+    
+    print(website)
     print("=== Crawl Summary ===")
     print(f"Pages crawled: {len(result['pages'])}")
     print(f"Failed pages: {len(result['failed_pages'])}")
