@@ -115,18 +115,17 @@ def crawl_page(url: str) -> dict:
         "status_code": response.status_code,
         "content_type": content_type,
         "response_url": str(response.url),
-        "response_text": response.text[:200],
         "statistics" : {
             "total_headings": total_headings,
             "total_links" : total_links,
-            "internal links" : internal_count,
+            "internal_links" : internal_count,
             "external_links" : external_count,
             "total_images" : total_images,
             "images_missing_alt" : images_missing_alt ,
             "images_empty_alt" : images_empty_alt,
             "images_with_alt" : images_with_alt,
             "response_time": response_time,
-        "crawled_at " : datetime.now(timezone.utc).isoformat()
+            "crawled_at" : datetime.now(timezone.utc).isoformat()
         }
     }
 
@@ -148,7 +147,7 @@ def normalise_url(url : str )-> str :
         parts = parts._replace(netloc = parts.netloc[:-4])
 
     if not parts.path:
-        parts._replace(path = "/")
+       parts= parts._replace(path = "/")
 
     normalized_url = urlunsplit(parts)
     return normalized_url
@@ -183,6 +182,7 @@ def crawl_website(start_url: str , max_pages: int = 20 , max_depth: int = 2) -> 
          
         try :
             page_data =  crawl_page(current_url)
+            page_data["depth"] = current_depth
             pages.append(page_data)
         except Exception as e:
             failed_pages.append({"url": current_url,"error":str(e) })	

@@ -73,7 +73,10 @@ class CrawledPage(Base):
 		server_default=func.now(),
 		nullable=False,
 	)
-
+	status_code: Mapped[int | None] = mapped_column(Integer, nullable = True)
+	content_type : Mapped[str | None] = mapped_column(String(255) , nullable = True)
+	response_url : Mapped[str | None] = mapped_column(String(2048) , nullable = True)
+	depth : Mapped[int |None] = mapped_column(Integer , nullable = True)
 	job : Mapped["CrawlJob"] = relationship(back_populates = "pages")
 
 class CrawledError(Base):
