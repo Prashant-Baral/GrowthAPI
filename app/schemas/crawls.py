@@ -1,16 +1,16 @@
 from datetime import datetime
-from pydantic import BaseModel, HttpUrl , Field ,ConfigDict 
+from pydantic import BaseModel, HttpUrl , Field ,ConfigDict
 
 class CrawlRequest(BaseModel):
 
 	url : HttpUrl
-	
+
 	max_pages : int = Field(
-		default = 10 , 
+		default = 10 ,
 		ge = 1,
 		le = 100
 	)
-	
+
 	max_depth : int = Field(
 		default = 2,
 		ge = 0,
@@ -37,23 +37,23 @@ class CrawlJobResponse(BaseModel):
 	total_pages_crawled : int
 	total_pages_failed : int
 	started_at : datetime
-	completed_at : datetime | None		
+	completed_at : datetime | None
 
 class CrawledPageResponse(BaseModel):
 	model_config = ConfigDict(from_attributes = True)
-	
+
 
 	id : int
 	job_id : int
 	url : str
-	
+
 	title : str | None
 	meta_description : str | None
 	canonical_url : str | None
 	robots : str | None
-	
+
 	headings: list
-	links : list 
+	links : list
 	images : list
 	statistics : dict
 
@@ -61,20 +61,14 @@ class CrawledPageResponse(BaseModel):
 	content_type : str | None
 	response_url : str | None
 	depth : int | None
-	
+
 	crawled_at : datetime
-	
+
 class CrawledErrorResponse(BaseModel):
 	model_config = ConfigDict(from_attributes = True)
-	
+
 	id : int
 	job_id  : int
 	url : str
 	error_message : str
 	created_at : datetime
-	
-	
-
-
-
-

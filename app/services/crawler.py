@@ -15,7 +15,7 @@ def crawl_page(url: str) -> dict:
     end_time = time.perf_counter()
     response.raise_for_status()
     response_time = round((end_time - start_time) * 1000)
-    
+
     content_type = response.headers.get("content-type", "")
     if "text/html" not in content_type.lower():
         raise ValueError("Only HTML pages are supported")
@@ -47,7 +47,7 @@ def crawl_page(url: str) -> dict:
     canonical_tag = soup.find("link",attrs = ({"rel":"canonical"}))
     href = canonical_tag.get("href") if canonical_tag else None
     canonical_url = urljoin(str(response.url),href) if href else None
-    
+
     robots_tag = soup.find("meta", attrs = ({"name":"robots"}))
     robots_content = robots_tag.get("content", "") if robots_tag else ""
 
@@ -62,7 +62,7 @@ def crawl_page(url: str) -> dict:
             "text" : " ".join(l.get_text().split()),
             "type" : link_type
         })
-   
+
     total_links = len(links)
     internal_count = 0
     external_count = 0
@@ -70,8 +70,8 @@ def crawl_page(url: str) -> dict:
         if i["type"] == "internal":
             internal_count +=1
         else:
-            external_count +=1        
-    
+            external_count +=1
+
     #image
     images= []
     images_missing_alt = 0
@@ -84,16 +84,16 @@ def crawl_page(url: str) -> dict:
         elif(alt_text.strip() == ""):
             images_empty_alt +=1
         else:
-            images_with_alt +=1 
-        
+            images_with_alt +=1
+
         src_to_combine = i.get("data-src") or i.get("src")
 
         resolved_src = urljoin(str(response.url), src_to_combine) if src_to_combine else None
-        
+
         srcset =i.get("srcset")
         if srcset is not None:
            srcset = srcset.split(",")
-       
+
         images.append({
            "src" : resolved_src,
            "alt" : alt_text.strip() if alt_text else "",
@@ -102,7 +102,7 @@ def crawl_page(url: str) -> dict:
 
         })
     total_images = len(images)
-       
+
     return {
         "url": url,
         "title": title,
@@ -140,7 +140,7 @@ def normalise_url(url : str )-> str :
         netloc = parts.netloc.lower(),
 	fragment = ""
     )
-    
+
     if parts.scheme == "http" and parts.netloc.endswith(":80"):
         parts = parts._replace(netloc = parts.netloc[:-3])
     elif parts.scheme == "https" and parts.netloc.endswith(":443"):
@@ -154,11 +154,13 @@ def normalise_url(url : str )-> str :
 
 
 def is_internal_url(url : str , base_url : str) -> bool :
-    return urlparse(base_url).hostname.lower()  ==  urlparse(url).hostname.lower()
-
+    if urlparse(url).hostname is not None:
+        return urlparse(base_url).hostname.lower()  ==  urlparse(url).hostname.lower()
+    else :
+        return False
 
 def crawl_website(start_url: str , max_pages: int = 20 , max_depth: int = 2) -> dict :
-   
+
     start_url = normalise_url(start_url)
     queue = deque([(start_url,0)])
     visited = set()
@@ -169,7 +171,7 @@ def crawl_website(start_url: str , max_pages: int = 20 , max_depth: int = 2) -> 
         next_url = queue.popleft()
         current_url , current_depth = next_url
         current_url = normalise_url(current_url)
-        
+
         if not current_url or current_url in visited:
             continue
         if not is_internal_url(current_url, start_url):
@@ -177,16 +179,16 @@ def crawl_website(start_url: str , max_pages: int = 20 , max_depth: int = 2) -> 
 
         if(len(visited) >= max_pages):
             break
-        
+
         visited.add(current_url)
-         
+
         try :
             page_data =  crawl_page(current_url)
             page_data["depth"] = current_depth
             pages.append(page_data)
         except Exception as e:
-            failed_pages.append({"url": current_url,"error":str(e) })	
-            continue 
+            failed_pages.append({"url": current_url,"error":str(e) })
+            continue
 
         if current_depth < max_depth:
             for link in page_data["links"]:
@@ -199,9 +201,6 @@ def crawl_website(start_url: str , max_pages: int = 20 , max_depth: int = 2) -> 
         "start_url" : start_url ,
         "total_pages_crawled" : len(pages),
         "total_pages_failed" : len(failed_pages),
-        "pages" : pages, 
-        "failed_pages" : failed_pages,            
+        "pages" : pages,
+        "failed_pages" : failed_pages,
     }
-        
-        
-            
