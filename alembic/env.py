@@ -9,15 +9,60 @@ from app.db.session import Base
 from config import settings
 from app.db.models import CrawlJob, CrawledPage , CrawledError 
 
+from sqlalchemy.engine import make_url
+
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
+
+
+x_args = context.get_x_argument(as_dictionary=True)
+
+use_test_database = x_args.get("test_database", "false").lower()
+
+if use_test_database not in {"true", "false"}:
+    raise ValueError(
+        "test_database must be either 'true' or 'false'."
+    )
+
+if use_test_database == "true":
+
+    if not settings.test_database_url:
+        raise ValueError(
+            "TEST_DATABASE_URL is not configured."
+        )
+
+    test_url = make_url(settings.test_database_url)
+    development_url = make_url(settings.database_url)
+
+    if test_url.database != "growthapi_test_db":
+        raise ValueError(
+            "Refusing to migrate: test database must be named "
+            "'growthapi_test_db'."
+        )
+
+    if test_url.database == development_url.database:
+        raise ValueError(
+            "Refusing to migrate: test and development databases "
+            "must be different."
+        )
+
+    database_url = settings.test_database_url
+
+else:
+
+    database_url = settings.database_url
+
 config.set_main_option(
     "sqlalchemy.url",
-    settings.database_url.replace("%", "%%")
+    database_url.replace("%", "%%")
 )
+
+
+
+
 
 
 # Interpret the config file for Python logging.
