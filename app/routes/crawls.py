@@ -60,7 +60,7 @@ def create_crawl(request : CrawlRequest , db : Session = Depends(get_db)):
 		)
 
 	except Exception:
-		try:
+		try: # noqa: SIM105
 			fail_crawl_job(
 				db,
 				job.id,
