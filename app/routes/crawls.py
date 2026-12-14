@@ -1,26 +1,26 @@
-from fastapi import HTTPException
-from fastapi import APIRouter , status , Depends , Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from app.schemas.crawls import CrawlRequest , CrawlResponse , CrawlJobResponse , CrawledPageResponse , CrawledErrorResponse
-
-from app.db.dependencies import get_db
 from app.db.crud.crawls import (
-	create_crawl_job,
-	start_crawl_job,
-	create_crawled_pages,
-	create_crawled_errors,
 	complete_crawl_job,
+	create_crawl_job,
+	create_crawled_errors,
+	create_crawled_pages,
 	fail_crawl_job,
 	get_crawl_job,
+	get_crawled_errors,
 	get_crawled_pages,
-	get_crawled_errors, 	
+	start_crawl_job,
 )
-
+from app.db.dependencies import get_db
+from app.schemas.crawls import (
+	CrawledErrorResponse,
+	CrawledPageResponse,
+	CrawlJobResponse,
+	CrawlRequest,
+	CrawlResponse,
+)
 from app.services.crawler import crawl_website
-from app.schemas.crawls import CrawlRequest, CrawlResponse
-
-
 
 router = APIRouter(
 	prefix = "/api/crawls",

@@ -1,6 +1,8 @@
-from datetime import datetime, timezone
-from sqlalchemy.orm import Session 
-from app.db.models import CrawlJob , CrawledPage , CrawledError
+from datetime import UTC, datetime
+
+from sqlalchemy.orm import Session
+
+from app.db.models import CrawledError, CrawledPage, CrawlJob
 
 
 def create_crawl_job( db: Session , start_url : str , max_pages : int , max_depth : int ) -> CrawlJob :
@@ -91,7 +93,7 @@ def complete_crawl_job(db : Session , job_id: int , total_pages_crawled : int , 
 		job.status = "completed" 
 		job.total_pages_crawled = total_pages_crawled
 		job.total_pages_failed = total_pages_failed 
-		job.completed_at = datetime.now(timezone.utc)
+		job.completed_at = datetime.now(UTC)
 		db.commit()
 		db.refresh(job)
 		return job
@@ -125,7 +127,7 @@ def fail_crawl_job(db:Session , job_id:int  , total_pages_crawled :int , total_p
 		job.status = "failed"
 		job.total_pages_crawled = total_pages_crawled 
 		job.total_pages_failed = total_pages_failed
-		job.completed_at = datetime.now(timezone.utc)
+		job.completed_at = datetime.now(UTC)
 		
 		db.commit()
 		db.refresh(job)

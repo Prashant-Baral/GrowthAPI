@@ -1,14 +1,11 @@
-from fastapi import HTTPException
-from fastapi import APIRouter , Depends , status , Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from app.db.dependencies import get_db
 from app.db.crud.crawls import get_crawl_job
-from app.db.crud.seo_findings import ( get_seo_findings,count_seo_findings )
-
-from app.services.seo.analysis_service import analyze_crawl_job
+from app.db.crud.seo_findings import count_seo_findings, get_seo_findings
+from app.db.dependencies import get_db
 from app.schemas.seo import SEOFindingResponse, SEOFindingsResponse
-
+from app.services.seo.analysis_service import analyze_crawl_job
 
 router = APIRouter(
 		prefix = "/api/crawls",
@@ -23,9 +20,10 @@ def create_seo_finding(job_id : int , db: Session = Depends(get_db) ):
 
 
 	except LookupError as e:
-		raise HTTPException(status.HTTP_404_NOT_FOUND , detail = str(e))
+		raise HTTPException(status.HTTP_404_NOT_FOUND , detail = str(e)) from e
+
 	except ValueError as e:
-		raise HTTPException(status.HTTP_409_CONFLICT, detail = str(e))
+		raise HTTPException(status.HTTP_409_CONFLICT, detail = str(e)) from e
 
 	return findings
 

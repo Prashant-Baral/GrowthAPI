@@ -1,9 +1,11 @@
-from datetime import datetime, timezone
-from urllib.parse import urljoin, urlparse , urlsplit , urlunsplit
 import time
+from collections import deque
+from datetime import UTC, datetime
+from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit
+
 import httpx
 from bs4 import BeautifulSoup
-from collections import deque
+
 
 def crawl_page(url: str) -> dict:
     start_time = time.perf_counter()
@@ -53,13 +55,13 @@ def crawl_page(url: str) -> dict:
 
     page_domain = urlparse(str(response.url)).hostname
     links = []
-    for l in soup.find_all("a",href = True):
-        resolved_url  = urljoin(str(response.url), l.get("href"))
+    for link in soup.find_all("a",href = True):
+        resolved_url  = urljoin(str(response.url), link.get("href"))
         link_domain = urlparse(resolved_url).hostname
         link_type = "internal"  if link_domain == page_domain else "external"
         links.append({
             "url" : resolved_url,
-            "text" : " ".join(l.get_text().split()),
+            "text" : " ".join(link.get_text().split()),
             "type" : link_type
         })
 
@@ -97,7 +99,7 @@ def crawl_page(url: str) -> dict:
         images.append({
            "src" : resolved_src,
            "alt" : alt_text.strip() if alt_text else "",
-           "has_alt" : True if alt_text is not None else False,
+           "has_alt" : alt_text is not None,
            "srcset" : srcset,
 
         })
@@ -125,7 +127,7 @@ def crawl_page(url: str) -> dict:
             "images_empty_alt" : images_empty_alt,
             "images_with_alt" : images_with_alt,
             "response_time": response_time,
-            "crawled_at" : datetime.now(timezone.utc).isoformat()
+            "crawled_at" : datetime.now(UTC).isoformat()
         }
     }
 
@@ -194,7 +196,7 @@ def crawl_website(start_url: str , max_pages: int = 20 , max_depth: int = 2) -> 
             for link in page_data["links"]:
                 raw_url = link["url"]
                 normalised_url = normalise_url(raw_url)
-                if normalised_url and is_internal_url(normalised_url,start_url) == True and normalised_url not in visited:
+                if normalised_url and is_internal_url(normalised_url,start_url) and normalised_url not in visited:
                     queue.append((normalised_url,current_depth+1))
 
     return {

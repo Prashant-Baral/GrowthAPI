@@ -173,3 +173,52 @@ def test_get_crawled_pages_pagination(db_session):
     assert len(retrieved_pages) == 1
     assert retrieved_pages[0].url == "https://example.org/about"
     assert retrieved_pages[0].title == "About Page"
+
+
+
+def test_create_crawled_pages_with_empty_input(db_session):
+    job = create_crawl_job(
+        db=db_session,
+        start_url="https://example.com",
+        max_pages=10,
+        max_depth=2,
+    )
+
+    existing_page = {
+        "url": "https://example.com/",
+        "title": "Example Homepage",
+        "meta_description": "Welcome to Example.",
+        "canonical_url": "https://example.com/",
+        "robots": "index, follow",
+        "headings": {"h1": ["Welcome"]},
+        "links": {"internal": [], "external": []},
+        "images": [],
+        "statistics": {"word_count": 120},
+        "status_code": 200,
+        "content_type": "text/html",
+        "response_url": "https://example.com/",
+        "depth": 0,
+    }
+
+    create_crawled_pages(
+        db=db_session,
+        job_id=job.id,
+        pages=[existing_page],
+    )
+
+    result = create_crawled_pages(
+        db=db_session,
+        job_id=job.id,
+        pages=[],
+    )
+
+    assert result == []
+
+    retrieved_pages = get_crawled_pages(
+        db=db_session,
+        job_id=job.id,
+    )
+
+    assert len(retrieved_pages) == 1
+    assert retrieved_pages[0].url == "https://example.com/"
+    assert retrieved_pages[0].title == "Example Homepage"

@@ -1,11 +1,13 @@
 from sqlalchemy.orm import Session
+
 from app.db.crud.crawls import (
 	get_crawl_job,
 	get_crawled_pages,
 )
 from app.db.crud.seo_findings import replace_seo_findings
-from app.services.seo.analyzer import analyze_site
 from app.db.models import SEOFinding
+from app.services.seo.analyzer import analyze_site
+
 
 def analyze_crawl_job(db :Session, job_id: int) -> list[SEOFinding]:
 

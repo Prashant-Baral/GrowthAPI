@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
-from app.db.models import SEOFinding , CrawledPage
+
+from app.db.models import CrawledPage, SEOFinding
+
 
 def create_seo_findings(db: Session , job_id : int , findings : list[dict]):
 

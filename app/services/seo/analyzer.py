@@ -1,10 +1,8 @@
 from app.services.seo.page_analyzer import analyze_page
-
 from app.services.seo.site_analyzer import (
+    check_duplicate_meta_descriptions,
     check_duplicate_titles,
-    check_duplicate_meta_descriptions
 )
-
 
 
 def analyze_site(pages: list[dict]) -> list:

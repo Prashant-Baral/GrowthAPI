@@ -1,10 +1,11 @@
 from app.services.seo.rules import (
-	SEO_RULES as seo_rules,
-	TITLE_MIN_LENGTH,
-	TITLE_MAX_LENGTH,
+	META_DESCRIPTION_MAX_LENGTH,
 	META_DESCRIPTION_MIN_LENGTH,
-	META_DESCRIPTION_MAX_LENGTH
+	TITLE_MAX_LENGTH,
+	TITLE_MIN_LENGTH,
 )
+from app.services.seo.rules import SEO_RULES as seo_rules
+
 
 def _build_page_finding(rule_id: str , page: dict , evidence : dict ) -> dict:
 
@@ -99,7 +100,7 @@ def check_missing_image_alt(page:dict) -> dict | None:
 	images = page.get("images",[])
 	alt_images  = []
 	for image in images :
-		if image["has_alt"] == False:
+		if not image["has_alt"]:
 			alt_images.append(image)
 
 	if alt_images:

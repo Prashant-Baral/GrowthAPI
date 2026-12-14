@@ -1,8 +1,11 @@
-from datetime import datetime , timezone
+from datetime import UTC, datetime
+from typing import Any
+
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.session import Base
-from sqlalchemy import String ,Integer ,  DateTime , func , ForeignKey , JSON , Text
-from sqlalchemy.orm import Mapped,mapped_column, relationship
-from typing import List , Any
+
 
 class CrawlJob(Base):
 
@@ -17,7 +20,7 @@ class CrawlJob(Base):
 
 	started_at  : Mapped[datetime] = mapped_column(
 		DateTime(timezone = True ) ,
-		default = lambda: datetime.now(timezone.utc),
+		default = lambda: datetime.now(UTC),
 		server_default=func.now(),
 		nullable = False
 	)
@@ -27,16 +30,16 @@ class CrawlJob(Base):
 		nullable = True
 	)
 
-	pages : Mapped[List["CrawledPage"]] = relationship(
+	pages : Mapped[list["CrawledPage"]] = relationship(
 		back_populates = "job" ,
 		cascade ="all,delete-orphan"
 	)
-	errors : Mapped[List["CrawledError"]] = relationship(
+	errors : Mapped[list["CrawledError"]] = relationship(
 		back_populates = "job" ,
 		cascade = "all,delete-orphan"
 	)
 
-	seo_findings: Mapped[List["SEOFinding"]] = relationship(
+	seo_findings: Mapped[list["SEOFinding"]] = relationship(
 		back_populates="job",
 		cascade="all, delete-orphan"
 	)
@@ -74,7 +77,7 @@ class CrawledPage(Base):
         )
 	crawled_at: Mapped[datetime] = mapped_column(
 		DateTime(timezone=True),
-		default=lambda: datetime.now(timezone.utc),
+		default=lambda: datetime.now(UTC),
 		server_default=func.now(),
 		nullable=False,
 	)
@@ -83,7 +86,7 @@ class CrawledPage(Base):
 	response_url : Mapped[str | None] = mapped_column(String(2048) , nullable = True)
 	depth : Mapped[int |None] = mapped_column(Integer , nullable = True)
 	job : Mapped["CrawlJob"] = relationship(back_populates = "pages")
-	seo_findings: Mapped[List["SEOFinding"]] = relationship(back_populates="page",cascade="all, delete-orphan")
+	seo_findings: Mapped[list["SEOFinding"]] = relationship(back_populates="page",cascade="all, delete-orphan")
 
 
 class CrawledError(Base):
@@ -98,7 +101,7 @@ class CrawledError(Base):
 	error_message: Mapped[str] = mapped_column( Text, nullable = False)
 	created_at : Mapped[datetime] = mapped_column(
                 DateTime(timezone=True),
-                default=lambda: datetime.now(timezone.utc),
+                default=lambda: datetime.now(UTC),
                 server_default=func.now(),
                 nullable=False,
         )
@@ -130,7 +133,7 @@ class SEOFinding(Base):
 	recommendation : Mapped[str] = mapped_column(Text , nullable = False)
 	created_at : Mapped[datetime] = mapped_column(
 		DateTime(timezone = True),
-		default = lambda: datetime.now(timezone.utc),
+		default = lambda: datetime.now(UTC),
 		server_default = func.now(),
 		nullable = False,
 	)

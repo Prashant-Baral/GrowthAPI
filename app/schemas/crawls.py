@@ -1,5 +1,7 @@
 from datetime import datetime
-from pydantic import BaseModel, HttpUrl , Field ,ConfigDict
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+
 
 class CrawlRequest(BaseModel):
 
